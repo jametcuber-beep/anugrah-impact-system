@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { RefreshCw, Leaf } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { PageHeader } from "../components/ui/PageHeader";
 import { api } from "../lib/api";
+import { LOGO_PATH } from "../lib/constants";
 
 interface OrgSettings {
   name: string;
@@ -39,22 +40,22 @@ export default function SettingsPage() {
   return (
     <div>
       <PageHeader
-        title="Workspace Settings"
-        description="Organization profile, dashboard preferences and document defaults."
+        title="Organization Settings"
+        description="Ministry profile, dashboard preferences, and document defaults."
         action={
-          <button className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">
+          <button className="btn-ghost !px-4 !py-2">
             <RefreshCw className="h-4 w-4" /> Reset Demo Data
           </button>
         }
       />
 
-      <div className="mb-6 flex gap-1 rounded-xl border border-slate-200 bg-slate-100/50 p-1">
+      <div className="mb-6 flex flex-wrap gap-1 rounded-2xl border border-border-beige/60 bg-cream-beige/50 p-1">
         {tabs.map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
-              activeTab === tab ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+            className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
+              activeTab === tab ? "bg-cream-soft text-charcoal shadow-warm" : "text-brown-muted hover:text-charcoal"
             }`}
           >
             {tab}
@@ -64,8 +65,8 @@ export default function SettingsPage() {
 
       {activeTab === "Organization" && org && (
         <div className="card p-6">
-          <h3 className="font-serif text-xl font-bold">Organization Profile</h3>
-          <p className="text-sm text-slate-400">Public identity shown on receipts and reports.</p>
+          <h3 className="text-xl font-bold text-charcoal">Organization Profile</h3>
+          <p className="text-sm text-brown-muted">Public identity shown on receipts and reports.</p>
 
           <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
             {([
@@ -75,7 +76,7 @@ export default function SettingsPage() {
               ["Phone", "phone"],
             ] as const).map(([label, key]) => (
               <div key={key}>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700">{label}</label>
+                <label className="mb-1.5 block text-sm font-medium text-charcoal">{label}</label>
                 <input
                   className="input-field"
                   value={org[key]}
@@ -86,7 +87,7 @@ export default function SettingsPage() {
           </div>
 
           <div className="mt-4">
-            <label className="mb-1.5 block text-sm font-medium text-slate-700">Address</label>
+            <label className="mb-1.5 block text-sm font-medium text-charcoal">Address</label>
             <textarea
               className="input-field min-h-[80px] resize-y"
               value={org.address}
@@ -95,12 +96,12 @@ export default function SettingsPage() {
           </div>
 
           <div className="mt-4">
-            <label className="mb-1.5 block text-sm font-medium text-slate-700">Logo (mock upload)</label>
+            <label className="mb-1.5 block text-sm font-medium text-charcoal">Logo</label>
             <div className="flex items-center gap-4">
-              <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-slate-200 bg-slate-50">
-                <Leaf className="h-8 w-8 text-gold" />
+              <div className="flex h-16 w-28 items-center justify-center rounded-xl border border-border-beige/60 bg-charcoal p-2">
+                <img src={LOGO_PATH} alt="Anugrah Ministries" className="h-full w-full object-contain" />
               </div>
-              <div className="flex flex-1 cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-slate-200 py-8 text-sm text-slate-400 hover:border-slate-300 hover:bg-slate-50">
+              <div className="flex flex-1 cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-border-beige py-8 text-sm text-brown-muted transition hover:border-brand-orange hover:bg-cream-hover">
                 Click to upload logo
               </div>
             </div>
@@ -115,8 +116,8 @@ export default function SettingsPage() {
       )}
 
       {activeTab !== "Organization" && (
-        <div className="card p-12 text-center text-slate-400">
-          <p className="font-serif text-lg text-slate-600">{activeTab} settings</p>
+        <div className="card p-12 text-center text-brown-muted">
+          <p className="text-lg font-semibold text-charcoal">{activeTab} settings</p>
           <p className="mt-2 text-sm">Coming soon — connect MongoDB to persist settings.</p>
         </div>
       )}

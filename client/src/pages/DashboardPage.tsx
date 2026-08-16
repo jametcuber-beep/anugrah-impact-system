@@ -1,160 +1,170 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  FolderKanban, Rocket, Users, HandCoins, Wallet,
-  FilePlus, Receipt, BookOpen, ArrowRight,
+  HandCoins,
+  FolderKanban,
+  Heart,
+  Users,
+  ArrowRight,
+  TrendingUp,
 } from "lucide-react";
 import {
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell, BarChart, Bar,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
 } from "recharts";
-import { StatCard } from "../components/ui/PageHeader";
-import { api, formatRupiah } from "../lib/api";
-import { CheckCircle, Rocket as RocketIcon, FileText, Receipt as ReceiptIcon } from "lucide-react";
+import StatCard from "../components/ui/StatCard";
+import ProgressCard from "../components/ui/ProgressCard";
+import DonationTable from "../components/ui/DonationTable";
+import PartnerActivityCard from "../components/ui/PartnerActivityCard";
+import ReportCard from "../components/ui/ReportCard";
+import ChartCard from "../components/ui/ChartCard";
+import Button from "../components/ui/Button";
+import {
+  impactStats,
+  projectFunding,
+  recentDonations,
+  partnerActivity,
+  reports,
+  monthlyGiving,
+} from "../lib/mockDashboard";
 
-interface DashboardData {
-  stats: {
-    totalPrograms: number;
-    activeProjects: number;
-    totalPartners: number;
-    totalDonations: number;
-    totalExpenses: number;
-    pendingUpdates: number;
-    receiptsGenerated: number;
-    reportsPublished: number;
-  };
-  cashflow: { month: string; donations: number; expenses: number }[];
-  projectStatus: { name: string; value: number; color: string }[];
-  donationsByProgram: { program: string; amount: number }[];
-  recentActivity: { id: string; icon: string; text: string; time: string }[];
-}
-
-const activityIcons: Record<string, React.ReactNode> = {
-  rocket: <RocketIcon className="h-4 w-4 text-blue-500" />,
-  check: <CheckCircle className="h-4 w-4 text-emerald-500" />,
-  file: <FileText className="h-4 w-4 text-slate-500" />,
-  receipt: <ReceiptIcon className="h-4 w-4 text-amber-500" />,
-};
+const statIcons = [HandCoins, FolderKanban, Heart, Users];
+const statAccents: Array<"red" | "orange" | "gold" | "yellow"> = ["red", "orange", "gold", "yellow"];
 
 export default function DashboardPage() {
-  const [data, setData] = useState<DashboardData | null>(null);
-
-  useEffect(() => {
-    api<DashboardData>("/dashboard").then(setData).catch(console.error);
-  }, []);
-
-  if (!data) {
-    return <div className="py-20 text-center text-slate-400">Loading dashboard…</div>;
-  }
-
-  const { stats, cashflow, projectStatus, donationsByProgram, recentActivity } = data;
-
   return (
-    <div className="space-y-6">
-      {/* Hero */}
-      <div className="relative overflow-hidden rounded-2xl bg-navy px-8 py-10 text-white">
-        <p className="text-xs font-semibold uppercase tracking-widest text-gold">Selamat Datang · Welcome</p>
-        <h2 className="mt-3 max-w-2xl font-serif text-3xl font-bold leading-snug">
-          Together, we are turning <em className="text-gold not-italic">grace</em> into action across Indonesia.
-        </h2>
-        <p className="mt-3 max-w-xl text-sm text-slate-400">
-          A consolidated view of programs, projects, donations and impact — built for the Anugrah operations team.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link to="/donations" className="btn-primary">
-            Record Donation <ArrowRight className="h-4 w-4" />
-          </Link>
-          <Link to="/projects" className="inline-flex items-center gap-2 rounded-lg border border-white/30 px-4 py-2 text-sm font-medium text-white hover:bg-white/10">
-            View Projects
-          </Link>
-        </div>
-      </div>
-
-      {/* Stats grid */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Total Programs" value={stats.totalPrograms} sub="Active across Indonesia" icon={FolderKanban} iconBg="bg-amber-50" iconColor="text-amber-600" />
-        <StatCard label="Active Projects" value={stats.activeProjects} sub={`${stats.activeProjects} total projects`} icon={Rocket} iconBg="bg-blue-50" iconColor="text-blue-600" />
-        <StatCard label="Total Partners" value={stats.totalPartners} sub="Foundations, churches, individuals" icon={Users} iconBg="bg-purple-50" iconColor="text-purple-600" />
-        <StatCard label="Total Donations" value={formatRupiah(stats.totalDonations)} sub="Verified only" icon={HandCoins} iconBg="bg-emerald-50" iconColor="text-emerald-600" />
-        <StatCard label="Total Expenses" value={formatRupiah(stats.totalExpenses)} sub="Approved expenses only" icon={Wallet} iconBg="bg-amber-50" iconColor="text-amber-600" />
-        <StatCard label="Pending Updates" value={stats.pendingUpdates} sub="Drafts awaiting publish" icon={FilePlus} iconBg="bg-red-50" iconColor="text-red-500" />
-        <StatCard label="Receipts Generated" value={stats.receiptsGenerated} sub="Issued to partners" icon={Receipt} iconBg="bg-amber-50" iconColor="text-amber-600" />
-        <StatCard label="Reports Published" value={stats.reportsPublished} sub="Available to partners" icon={BookOpen} iconBg="bg-emerald-50" iconColor="text-emerald-600" />
-      </div>
-
-      {/* Charts */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="card p-5 lg:col-span-2">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Cashflow</p>
-          <h3 className="font-serif text-lg font-bold">Donations vs Expenses</h3>
-          <p className="text-xs text-slate-400">Monthly, in million Rupiah</p>
-          <ResponsiveContainer width="100%" height={240} className="mt-4">
-            <AreaChart data={cashflow}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-              <XAxis dataKey="month" tick={{ fontSize: 12 }} stroke="#94a3b8" />
-              <YAxis tick={{ fontSize: 12 }} stroke="#94a3b8" />
-              <Tooltip />
-              <Area type="monotone" dataKey="donations" stroke="#C5A059" fill="#C5A059" fillOpacity={0.15} strokeWidth={2} />
-              <Area type="monotone" dataKey="expenses" stroke="#1e293b" fill="#1e293b" fillOpacity={0.08} strokeWidth={2} />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
-
-        <div className="card p-5">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Pipeline</p>
-          <h3 className="font-serif text-lg font-bold">Project Status</h3>
-          <ResponsiveContainer width="100%" height={180} className="mt-4">
-            <PieChart>
-              <Pie data={projectStatus} dataKey="value" innerRadius={50} outerRadius={75} paddingAngle={3}>
-                {projectStatus.map((entry) => (
-                  <Cell key={entry.name} fill={entry.color} />
-                ))}
-              </Pie>
-            </PieChart>
-          </ResponsiveContainer>
-          <div className="mt-2 flex flex-wrap justify-center gap-3">
-            {projectStatus.map((s) => (
-              <div key={s.name} className="flex items-center gap-1.5 text-xs text-slate-500">
-                <span className="h-2 w-2 rounded-full" style={{ background: s.color }} />
-                {s.name}
-              </div>
-            ))}
+    <div className="space-y-8">
+      {/* Welcome banner */}
+      <div className="relative overflow-hidden rounded-card-lg border border-border-beige/40 bg-charcoal px-8 py-10 text-white shadow-warm-lg">
+        <div className="pointer-events-none absolute -right-8 -top-8 h-48 w-48 rounded-full bg-brand-red/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-12 right-24 h-40 w-40 rounded-full bg-brand-orange/15 blur-3xl" />
+        <div className="relative">
+          <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">
+            Ministry Impact Dashboard
+          </p>
+          <h2 className="mt-3 max-w-2xl text-3xl font-bold leading-snug tracking-tight">
+            Track how every contribution supports{" "}
+            <span className="bg-gradient-to-r from-brand-gold via-brand-orange to-brand-red bg-clip-text text-transparent">
+              real ministry work
+            </span>
+          </h2>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-cream-beige/70">
+            A warm, transparent view of donations, project funding, partner activity, and the
+            impact your community is creating together.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link to="/donations">
+              <Button variant="primary">
+                Record Donation <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
+            <Link to="/projects">
+              <Button variant="secondary">View Projects</Button>
+            </Link>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="card p-5 lg:col-span-2">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">By Program</p>
-          <h3 className="font-serif text-lg font-bold">Donations Distribution</h3>
-          <ResponsiveContainer width="100%" height={220} className="mt-4">
-            <BarChart data={donationsByProgram}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-              <XAxis dataKey="program" tick={{ fontSize: 10 }} stroke="#94a3b8" />
-              <YAxis tick={{ fontSize: 12 }} stroke="#94a3b8" />
-              <Tooltip formatter={(v) => [`Rp ${v}jt`, "Amount"]} />
-              <Bar dataKey="amount" fill="#C5A059" radius={[4, 4, 0, 0]} />
+      {/* Impact stat cards */}
+      <section>
+        <div className="mb-5 flex items-end justify-between gap-4">
+          <div>
+            <p className="section-label">Key Metrics</p>
+            <h3 className="text-xl font-bold text-charcoal">Impact at a glance</h3>
+          </div>
+          <div className="hidden items-center gap-1.5 text-sm font-medium text-brand-orange sm:flex">
+            <TrendingUp className="h-4 w-4" />
+            Growing with grace
+          </div>
+        </div>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          {impactStats.map((stat, i) => (
+            <StatCard
+              key={stat.label}
+              {...stat}
+              icon={statIcons[i]}
+              accent={statAccents[i]}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* Project funding + monthly giving chart */}
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
+        <section className="card p-6 xl:col-span-3">
+          <p className="section-label">Funding</p>
+          <h3 className="text-lg font-bold text-charcoal">Project funding progress</h3>
+          <p className="mt-1 text-sm text-brown-muted">
+            See which projects are fully funded and which need your support
+          </p>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            {projectFunding.map((project) => (
+              <ProgressCard key={project.name} {...project} />
+            ))}
+          </div>
+        </section>
+
+        <ChartCard
+          label="Giving"
+          title="Monthly giving"
+          description="Donations received, in million Rupiah"
+          className="xl:col-span-2"
+        >
+          <ResponsiveContainer width="100%" height={280}>
+            <BarChart data={monthlyGiving} barSize={28}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#F1C984" strokeOpacity={0.4} vertical={false} />
+              <XAxis dataKey="month" tick={{ fontSize: 12, fill: "#725B45" }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 12, fill: "#725B45" }} axisLine={false} tickLine={false} />
+              <Tooltip
+                contentStyle={{
+                  borderRadius: "12px",
+                  border: "1px solid #F1C984",
+                  background: "#FFFDF8",
+                  fontSize: "13px",
+                }}
+                formatter={(v) => [`Rp ${v}jt`, "Donations"]}
+              />
+              <Bar dataKey="amount" fill="url(#barGradient)" radius={[8, 8, 0, 0]} />
+              <defs>
+                <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#ED1D24" />
+                  <stop offset="100%" stopColor="#F47A20" />
+                </linearGradient>
+              </defs>
             </BarChart>
           </ResponsiveContainer>
-        </div>
+        </ChartCard>
+      </div>
 
-        <div className="card p-5">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Live</p>
-          <h3 className="font-serif text-lg font-bold">Recent Activity</h3>
-          <ul className="mt-4 space-y-4">
-            {recentActivity.map((a) => (
-              <li key={a.id} className="flex gap-3">
-                <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-50">
-                  {activityIcons[a.icon] || activityIcons.file}
-                </div>
-                <div>
-                  <p className="text-sm text-slate-700">{a.text}</p>
-                  <p className="text-xs text-slate-400">{a.time}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
+      {/* Recent donations */}
+      <section className="card overflow-hidden">
+        <div className="border-b border-border-beige/50 px-6 py-5">
+          <p className="section-label">Transparency</p>
+          <h3 className="text-lg font-bold text-charcoal">Recent donations</h3>
+          <p className="mt-1 text-sm text-brown-muted">Donation records with clear status and project allocation</p>
         </div>
+        <DonationTable donations={recentDonations} />
+      </section>
+
+      {/* Partner activity + Reports */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section className="card p-6">
+          <p className="section-label">Community</p>
+          <h3 className="text-lg font-bold text-charcoal">Partner activity overview</h3>
+          <p className="mt-1 mb-5 text-sm text-brown-muted">Recent partner updates and contributions</p>
+          <PartnerActivityCard partners={partnerActivity} />
+        </section>
+
+        <section className="card p-6">
+          <p className="section-label">Accountability</p>
+          <h3 className="text-lg font-bold text-charcoal">Reports ready to share</h3>
+          <p className="mt-1 mb-5 text-sm text-brown-muted">Donation transparency reports for stakeholders</p>
+          <ReportCard reports={reports} />
+        </section>
       </div>
     </div>
   );

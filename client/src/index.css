@@ -4,39 +4,67 @@
 
 @layer base {
   body {
-    @apply font-sans text-slate-800 antialiased;
+    @apply bg-cream font-sans text-charcoal antialiased;
   }
 }
 
 @layer components {
   .badge {
-    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium;
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+  .badge-active {
+    @apply badge bg-[#E8F5EF] text-[#2D7A5E];
+  }
+  .badge-pending {
+    @apply badge bg-[#FFF1D6] text-[#B85B13];
+  }
+  .badge-urgent {
+    @apply badge bg-[#FFE2E3] text-brand-red;
+  }
+  .badge-completed {
+    @apply badge bg-[#F4E6CD] text-brown-muted;
+  }
+  .badge-funded {
+    @apply badge bg-[#FFF8D6] text-[#9A7B0A];
   }
   .badge-green {
-    @apply badge bg-emerald-50 text-emerald-700;
+    @apply badge-active;
   }
   .badge-blue {
-    @apply badge bg-blue-50 text-blue-700;
+    @apply badge bg-cream-beige text-brown-muted;
   }
   .badge-orange {
-    @apply badge bg-orange-50 text-orange-700;
+    @apply badge-pending;
   }
   .badge-gray {
-    @apply badge bg-slate-100 text-slate-600;
+    @apply badge-completed;
   }
   .badge-yellow {
-    @apply badge bg-amber-50 text-amber-700;
+    @apply badge-funded;
   }
+
   .card {
-    @apply rounded-xl border border-slate-200 bg-white shadow-sm;
+    @apply rounded-card-lg border border-border-beige/60 bg-cream-soft shadow-warm;
   }
+
   .btn-primary {
-    @apply inline-flex items-center gap-2 rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-slate-900 transition hover:bg-gold-light;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand-red px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-red-dark;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-border-beige bg-brand-gold px-5 py-2.5 text-sm font-semibold text-charcoal transition hover:bg-brand-yellow;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-brand-red transition hover:bg-cream-hover;
   }
   .btn-dark {
-    @apply inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800;
+    @apply btn-primary;
   }
+
   .input-field {
-    @apply w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-100;
+    @apply w-full rounded-xl border border-border-beige/80 bg-cream-soft px-4 py-2.5 text-sm text-charcoal outline-none transition placeholder:text-brown-muted/60 focus:border-brand-orange focus:ring-2 focus:ring-brand-gold/20;
+  }
+
+  .section-label {
+    @apply text-[11px] font-bold uppercase tracking-widest text-brown-muted;
   }
 }

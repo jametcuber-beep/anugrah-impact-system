@@ -5,15 +5,16 @@ import ServerBanner from "./ServerBanner";
 
 export default function Layout() {
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-cream">
       <Sidebar />
       <div className="pl-64">
         <Header />
-        <main className="px-8 py-6">
+        <main className="px-8 py-8">
           <Outlet />
         </main>
-        <footer className="flex items-center justify-between border-t border-slate-200 px-8 py-4 text-xs text-slate-400">
-          <span>© 2026 Anugrah Foundation</span>
+        <footer className="flex items-center justify-between border-t border-border-beige/50 px-8 py-5 text-xs text-brown-muted">
+          <span>© 2026 Anugrah Ministries · Grace · Impact · Care</span>
+          <span className="hidden sm:inline">New Life · New Hope · New Beginnings</span>
         </footer>
       </div>
       <ServerBanner />

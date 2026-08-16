@@ -1,44 +1,64 @@
 import {
   LayoutDashboard,
+  Users,
   FolderKanban,
   Rocket,
-  Users,
   HandCoins,
+  BookOpen,
+  Settings,
   Wallet,
   FileText,
   Image,
   Receipt,
-  BookOpen,
   UserCog,
-  Settings,
 } from "lucide-react";
 
+export const LOGO_PATH = "/logo/Anugrah logo.png";
+
 export const navItems = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/", label: "Overview", icon: LayoutDashboard },
+  { to: "/donations", label: "Donations", icon: HandCoins },
+  { to: "/partners", label: "Partners", icon: Users },
   { to: "/programs", label: "Programs", icon: FolderKanban },
   { to: "/projects", label: "Projects", icon: Rocket },
-  { to: "/partners", label: "Partners", icon: Users },
-  { to: "/donations", label: "Donations", icon: HandCoins },
-  { to: "/expenses", label: "Expenses", icon: Wallet },
-  { to: "/updates", label: "Project Updates", icon: FileText },
-  { to: "/media", label: "Media Library", icon: Image },
-  { to: "/receipts", label: "Receipts", icon: Receipt },
   { to: "/reports", label: "Reports", icon: BookOpen },
-  { to: "/users", label: "Users", icon: UserCog },
   { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
+export const secondaryNavItems = [
+  { to: "/expenses", label: "Expenses", icon: Wallet },
+  { to: "/updates", label: "Updates", icon: FileText },
+  { to: "/media", label: "Media", icon: Image },
+  { to: "/receipts", label: "Receipts", icon: Receipt },
+  { to: "/users", label: "Team", icon: UserCog },
+] as const;
+
 export const pageTitles: Record<string, string> = {
-  "/": "Dashboard",
+  "/": "Impact Overview",
   "/programs": "Programs",
   "/projects": "Projects",
   "/partners": "Partners",
-  "/donations": "Donations",
+  "/donations": "Donation Records",
   "/expenses": "Expenses",
-  "/updates": "Project Updates",
+  "/updates": "Ministry Updates",
   "/media": "Media Library",
   "/receipts": "Receipts",
   "/reports": "Reports",
-  "/users": "Users",
+  "/users": "Team",
   "/settings": "Settings",
+};
+
+export const pageDescriptions: Record<string, string> = {
+  "/": "Clear view of donations, projects, and partner activity",
+  "/programs": "Programs serving communities with care and clarity",
+  "/projects": "Active ministry projects and funding progress",
+  "/partners": "Partner activity overview and contributions",
+  "/donations": "Track how every contribution supports real ministry work",
+  "/expenses": "Approved ministry expenses and allocations",
+  "/updates": "Recent ministry updates and field reports",
+  "/media": "Photos and stories from the field",
+  "/receipts": "Donation receipts issued to partners",
+  "/reports": "Donation transparency reports ready to share",
+  "/users": "Ministry team and admin access",
+  "/settings": "Organization profile and preferences",
 };

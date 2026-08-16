@@ -9,20 +9,18 @@ interface PageHeaderProps {
 
 export function PageHeader({ label, title, description, action }: PageHeaderProps) {
   return (
-    <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+    <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
       <div>
-        {label && (
-          <p className="mb-1 text-[11px] font-semibold uppercase tracking-widest text-slate-400">{label}</p>
-        )}
-        <h2 className="font-serif text-3xl font-bold text-slate-900">{title}</h2>
-        {description && <p className="mt-1 max-w-2xl text-sm text-slate-500">{description}</p>}
+        {label && <p className="section-label mb-1">{label}</p>}
+        <h2 className="text-3xl font-bold tracking-tight text-charcoal">{title}</h2>
+        {description && <p className="mt-2 max-w-2xl text-sm text-brown-muted">{description}</p>}
       </div>
       {action}
     </div>
   );
 }
 
-interface StatCardProps {
+interface LegacyStatCardProps {
   label: string;
   value: string | number;
   sub: string;
@@ -31,17 +29,17 @@ interface StatCardProps {
   iconColor: string;
 }
 
-export function StatCard({ label, value, sub, icon: Icon, iconBg, iconColor }: StatCardProps) {
+export function StatCard({ label, value, sub, icon: Icon, iconBg, iconColor }: LegacyStatCardProps) {
   return (
-    <div className="card p-5">
+    <div className="card p-6">
       <div className="flex items-start justify-between">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{label}</p>
-        <div className={`rounded-lg p-2 ${iconBg}`}>
-          <Icon className={`h-4 w-4 ${iconColor}`} strokeWidth={1.5} />
+        <p className="section-label">{label}</p>
+        <div className={`rounded-xl p-2.5 ${iconBg}`}>
+          <Icon className={`h-5 w-5 ${iconColor}`} strokeWidth={1.75} />
         </div>
       </div>
-      <p className="mt-3 text-2xl font-bold text-slate-900">{value}</p>
-      <p className="mt-1 text-xs text-slate-400">{sub}</p>
+      <p className="mt-4 text-3xl font-bold tracking-tight text-charcoal">{value}</p>
+      <p className="mt-1.5 text-sm text-brown-muted">{sub}</p>
     </div>
   );
 }
@@ -54,9 +52,9 @@ export function TableWrap({ children, count, filter }: { children: React.ReactNo
   return (
     <div className="card overflow-hidden">
       {(filter || count) && (
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
+        <div className="flex items-center justify-between border-b border-border-beige/50 px-6 py-4">
           <div>{filter}</div>
-          {count && <span className="text-sm text-slate-400">{count}</span>}
+          {count && <span className="text-sm text-brown-muted">{count}</span>}
         </div>
       )}
       <div className="overflow-x-auto">{children}</div>
@@ -66,12 +64,12 @@ export function TableWrap({ children, count, filter }: { children: React.ReactNo
 
 export function Th({ children }: { children: React.ReactNode }) {
   return (
-    <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+    <th className="px-6 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-brown-muted">
       {children}
     </th>
   );
 }
 
 export function Td({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <td className={`px-5 py-4 text-sm text-slate-700 ${className}`}>{children}</td>;
+  return <td className={`px-6 py-4 text-sm text-charcoal ${className}`}>{children}</td>;
 }
