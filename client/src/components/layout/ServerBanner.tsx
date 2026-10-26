@@ -21,9 +21,9 @@ export default function ServerBanner() {
 
   return (
     <div className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 rounded-2xl border border-border-beige/50 bg-charcoal px-6 py-4 text-sm text-cream-soft shadow-warm-lg">
-      <span>Preview mode — start the API server for live ministry data.</span>
+      <span>Unable to reach the server. Some pages may not load data.</span>
       <Button variant="secondary" onClick={wakeServers} disabled={checking} className="shrink-0 !py-2 !text-xs">
-        {checking ? "Checking…" : "Connect API"}
+        {checking ? "Checking…" : "Retry"}
       </Button>
     </div>
   );

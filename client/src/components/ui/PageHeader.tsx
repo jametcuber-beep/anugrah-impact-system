@@ -1,10 +1,20 @@
 import type { LucideIcon } from "lucide-react";
+import Pagination from "./Pagination";
 
 interface PageHeaderProps {
   label?: string;
   title: string;
   description?: string;
   action?: React.ReactNode;
+}
+
+export function PageError({ message }: { message: string | null }) {
+  if (!message) return null;
+  return (
+    <p className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-brand-red" role="alert">
+      {message}
+    </p>
+  );
 }
 
 export function PageHeader({ label, title, description, action }: PageHeaderProps) {
@@ -48,7 +58,23 @@ export function StatusDot({ color }: { color: string }) {
   return <span className={`inline-block h-1.5 w-1.5 rounded-full ${color}`} />;
 }
 
-export function TableWrap({ children, count, filter }: { children: React.ReactNode; count?: string; filter?: React.ReactNode }) {
+export function TableWrap({
+  children,
+  count,
+  filter,
+  page,
+  pages,
+  total,
+  onPage,
+}: {
+  children: React.ReactNode;
+  count?: string;
+  filter?: React.ReactNode;
+  page?: number;
+  pages?: number;
+  total?: number;
+  onPage?: (page: number) => void;
+}) {
   return (
     <div className="card overflow-hidden">
       {(filter || count) && (
@@ -58,6 +84,11 @@ export function TableWrap({ children, count, filter }: { children: React.ReactNo
         </div>
       )}
       <div className="overflow-x-auto">{children}</div>
+      {onPage != null && page != null && pages != null && pages > 1 && total != null && (
+        <div className="border-t border-border-beige/50 px-6">
+          <Pagination page={page} pages={pages} total={total} onPage={onPage} />
+        </div>
+      )}
     </div>
   );
 }

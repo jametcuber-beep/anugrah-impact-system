@@ -41,7 +41,76 @@ npm run dev
 - **Frontend:** http://localhost:5173  
 - **API:** http://localhost:5000/api/health  
 
-The app runs in **demo mode** by default (in-memory mock data). Start the API server to remove the "Wake up servers" banner.
+Sign in at http://localhost:5173/login.
+
+The first visit opens **Create the Super Admin account**. That person fills the organization profile and chooses their password. After that, Super Admin invites everyone else from **Team** by name, email, and role. The app emails an onboarding link. The new person sets their own password and uploads the document for their role:
+
+| Role | Document |
+|------|----------|
+| Admin Staff | Staff ID |
+| Programs Staff | Field assignment letter |
+| Finance Staff | Finance authorization |
+| Partner | Partnership agreement |
+
+Password resets use the same branded email. Add Mailjet’s API key, secret key, and a verified sender in `.env` before inviting people.
+
+Record IDs are assigned by the system. Each one is `{type}-{year}-{sequence}`. The year is the timeline you choose when you create the record: an old import, this year’s work, or a future plan. The sequence restarts every year. A later save keeps the same ID and stores the next version (`v2`, `v3`). The year cannot be changed after create, because it is part of the ID. Timeline can still be set to Historical, Current, or Planned.
+
+| Page | Example |
+|------|---------|
+| Programs | PRG-2019-002 |
+| Projects | PRJ-2027-001 |
+| Partners | PTR-2020-003 |
+| Donations | DON-2024-001 |
+| Expenses | EXP-2023-004 |
+| Updates | UPD-2026-002 |
+| Media | MED-2022-006 |
+| Receipts | RCP-2026-002 |
+| Reports | RPT-2025-001 |
+
+Bank references and invoice numbers stay in their own fields. They are not the record ID.
+
+Super Admin invites people on **Team**. They sign in at the same URL after they finish the email link. **Admin Staff** can run the full ledger without Team or Settings.
+
+### Roles (one app URL)
+
+Do not create a Cloudflare DNS record, Worker route, or Access policy per role. One hostname (for example `impact.anugrah.org`) is enough. A new Partner still uses `/login` — Super Admin sets role **Partner** and picks the organization from the Partners register.
+
+| Page | Super Admin | Admin Staff | Programs Staff | Finance Staff | Partner |
+|------|-------------|-------------|----------------|---------------|---------|
+| Overview | Yes | Yes | Yes | Yes | Scoped to their org |
+| Donations | Read + write | Read + write | Hidden | Read + write | Own gifts, read-only |
+| Partners | Yes | Yes | Hidden | Yes | Hidden |
+| Expenses | Yes | Yes | Hidden | Yes | Hidden |
+| Receipts | Read + write | Read + write | Hidden | Read + write | Own receipts, read-only |
+| Programs, Projects, Updates, Media | Read + write | Read + write | Read + write | Hidden | Partner-visible, read-only |
+| Reports | Read + write | Read + write | Read + write | Read + write | Partner-visible, read-only |
+| Team | Yes | Hidden | Hidden | Hidden | Hidden |
+| Settings | Yes | Hidden | Hidden | Hidden | Hidden |
+
+Set a user to **Inactive** on Team to revoke sign-in. No extra URL is required.
+
+Change `JWT_SECRET` in `.env` before any real deployment. Mailjet or Mailgun must be set before onboarding emails can send.
+
+The app runs in **demo mode** by default (in-memory mock data) unless `MONGODB_URI` is set.
+
+## Tests
+
+```bash
+npm test
+```
+
+CI (GitHub Actions) runs install, tests, and production build on each push.
+
+## Production deploy
+
+1. Set `NODE_ENV=production`, a strong `JWT_SECRET`, `CLIENT_URL` (if the SPA is on a different origin), and `MONGODB_URI`.
+2. `npm run build` then `npm start` — the API serves `client/dist` and `/uploads` from port 5000.
+3. Optional split: upload `client/dist` to S3/CloudFront and run only `server/dist` on App Runner/EC2. Set `VITE_API_URL` at client build time.
+4. Optional: Mailgun (`MAILGUN_*` or `SMTP_*`) to email receipts; AWS S3 (`AWS_S3_BUCKET` + access keys) for logo/media. Paste all of these into the **project-root** `.env` (copy from `.env.example`).
+
+GitHub Actions (`.github/workflows/ci.yml`) runs `npm test` and `npm run build` on every push.
+
 
 ## MongoDB (when ready)
 
@@ -57,6 +126,9 @@ The app runs in **demo mode** by default (in-memory mock data). Start the API se
 
 | Method | Path                      | Description              |
 |--------|---------------------------|--------------------------|
+| POST   | `/api/auth/login`         | Sign in (JWT cookie + token) |
+| POST   | `/api/auth/logout`        | Clear session                |
+| GET    | `/api/auth/me`            | Current user                 |
 | GET    | `/api/health`             | Server status            |
 | GET    | `/api/dashboard`          | Dashboard aggregates     |
 | GET    | `/api/programs`           | List programs            |

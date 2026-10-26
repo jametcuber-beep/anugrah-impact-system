@@ -13,9 +13,10 @@ export interface Report {
 
 interface ReportCardProps {
   reports: Report[];
+  onOpen?: (id: string) => void;
 }
 
-export default function ReportCard({ reports }: ReportCardProps) {
+export default function ReportCard({ reports, onOpen }: ReportCardProps) {
   return (
     <div className="space-y-3">
       {reports.map((r) => (
@@ -37,7 +38,8 @@ export default function ReportCard({ reports }: ReportCardProps) {
           <button
             type="button"
             className="shrink-0 rounded-full p-2 text-brown-muted opacity-0 transition group-hover:opacity-100 hover:bg-cream-beige hover:text-brand-red"
-            aria-label={`Download ${r.title}`}
+            aria-label={`Open ${r.title}`}
+            onClick={() => onOpen?.(r.id)}
           >
             <Download className="h-4 w-4" />
           </button>
